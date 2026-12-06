@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "ui.html" import csrf, icon %}
+{% block title %}Отмена записи{% endblock %}
+{% block content %}
+<section class="narrow-section" aria-labelledby="page-title">
+  <div class="page-heading">
+    <span class="result-icon">{{ icon('check' if status == 'cancelled' else 'calendar', 23) }}</span>
+    {% if status == 'confirmed' %}
+      <h1 id="page-title">Отменить запись?</h1>
+      <p>После подтверждения время снова станет доступно для записи.</p>
+    {% elif status == 'cancelled' %}
+      <h1 id="page-title">Запись отменена</h1>
+      <p>Теперь вы можете выбрать другое удобное время.</p>
+    {% else %}
+      <h1 id="page-title">Запись уже закрыта</h1>
+      <p>Отмена недоступна после закрытия записи.</p>
+    {% endif %}
+  </div>
+  {% if status == 'confirmed' %}
+    <form method="post" class="panel form-panel form-stack">
+      {{ csrf() }}
+      <button class="button button-primary full" type="submit">Подтвердить отмену {{ icon('check', 16) }}</button>
+    </form>
+  {% endif %}
+  <a class="back-link below-panel" href="{{ url_for('public.index') }}">{{ icon('arrow-left', 16) }} К онлайн-записи</a>
+</section>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "admin/base.html" %}
+{% from "ui.html" import csrf, field, catalog_actions, empty %}
+{% block title %}Услуги{% endblock %}
+{% block admin_content %}
+<section class="admin-page" aria-labelledby="page-title">
+  <div class="page-heading">
+    <h1 id="page-title">Услуги</h1>
+    <p>Название, длительность и цена каждой услуги.</p>
+  </div>
+  <div class="catalog-layout">
+    <section class="panel form-panel" aria-label="{{ 'Редактирование услуги' if entry else 'Новая услуга' }}">
+      <h2>{{ 'Изменить услугу' if entry else 'Добавить услугу' }}</h2>
+      <form method="post" class="form-stack" novalidate>
+        {{ csrf() }}
+        {{ field('name', 'Название', values.name, errors.get('name'), maxlength=100) }}
+        <div class="form-row">
+          {{ field('duration', 'Длительность, мин', values.duration, errors.get('duration'), inputmode='numeric', maxlength=4) }}
+          {{ field('price', 'Цена, ₽', values.price, errors.get('price'), inputmode='decimal', maxlength=15) }}
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="button button-primary">Сохранить</button>
+          {% if entry %}<a class="button button-outline" href="{{ url_for('admin.services') }}">Отмена</a>{% endif %}
+        </div>
+      </form>
+    </section>
+    {% if rows %}
+      <div class="table-wrap panel" tabindex="0" role="region" aria-label="Список услуг">
+        <table>
+          <thead><tr><th>Услуга</th><th>Длительность</th><th>Цена</th><th>Действия</th></tr></thead>
+          <tbody>
+            {% for row in rows %}
+            <tr>
+              <td><strong>{{ row.name }}</strong></td>
+              <td>{{ row.duration_minutes|duration_label }}</td>
+              <td>{{ row.price_kopecks|money }}</td>
+              <td>{{ catalog_actions(url_for('admin.services', entry_id=row.id), url_for('admin.delete', entity='services', entry_id=row.id), row.name) }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      {{ empty('Услуг пока нет', 'Добавьте первую услугу с помощью формы.') }}
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

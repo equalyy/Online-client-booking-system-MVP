@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "ui.html" import csrf, field, icon %}
+{% block title %}Подтверждение записи{% endblock %}
+{% block content %}
+<section class="narrow-section" aria-labelledby="page-title">
+  <a href="{{ back }}" class="back-link">{{ icon('arrow-left', 16) }} Изменить время</a>
+  <div class="page-heading">
+    <h1 id="page-title">Подтвердите запись</h1>
+    <p>Укажите имя и телефон, по которым с вами можно связаться.</p>
+  </div>
+  <div class="panel form-panel">
+    <div class="selection-summary">
+      <span class="icon-tile">{{ icon('calendar', 20) }}</span>
+      <div>
+        <strong>{{ service.name }}</strong>
+        <span>{{ specialist.name }} · {{ day|date_label }}, {{ selected_time }} МСК</span>
+      </div>
+      <b>{{ service.price_kopecks|money }}</b>
+    </div>
+    {% if selection_error %}
+      <p class="notice notice-error" role="alert">{{ icon('alert') }} {{ selection_error }}</p>
+      <a class="button button-primary full" href="{{ back }}">Выбрать другое время {{ icon('arrow-right') }}</a>
+    {% else %}
+      <form method="post" class="form-stack" novalidate>
+        {{ csrf() }}
+        <input type="hidden" name="service" value="{{ service.id }}">
+        <input type="hidden" name="specialist" value="{{ specialist.id }}">
+        <input type="hidden" name="date" value="{{ day.isoformat() }}">
+        <input type="hidden" name="time" value="{{ selected_time }}">
+        {{ field('name', 'Ваше имя', values.name, errors.get('name'), autocomplete='name', maxlength=100) }}
+        {{ field('phone', 'Номер телефона', values.phone, errors.get('phone'), type='tel',
+                 hint='Например, +7 900 000-00-00', autocomplete='tel', maxlength=32) }}
+        <button type="submit" class="button button-primary full">Подтвердить запись {{ icon('arrow-right') }}</button>
+      </form>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

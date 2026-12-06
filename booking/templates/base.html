@@ -1,0 +1,49 @@
+{% from "ui.html" import icon %}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Выберите услугу, специалиста и свободное время.">
+  <title>{% block title %}Онлайн-запись{% endblock %} — Окно</title>
+  <link rel="icon" href="{{ url_for('static', filename='mark.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <a class="skip" href="#main">К содержанию</a>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="{{ url_for('public.index') }}" aria-label="Окно — онлайн-запись">
+        {{ icon('brand', 26) }} <span>Окно</span>
+      </a>
+      {% block header_actions %}
+      <a class="button button-outline header-action" href="{{ url_for('admin.calendar') if session.get('admin') else url_for('admin.login') }}">
+        {{ icon('lock', 15) }} <span>{{ 'Панель администратора' if session.get('admin') else 'Вход администратора' }}</span>
+        {{ icon('arrow-up-right', 14) }}
+      </a>
+      {% endblock %}
+    </div>
+  </header>
+  <main id="main" class="{% block main_class %}shell{% endblock %}">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="notices" aria-live="polite">
+          {% for category, message in messages %}
+            <p class="notice notice-{{ category }}">{{ icon('alert' if category == 'error' else 'check') }} {{ message }}</p>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="footer">
+    <div class="shell footer-inner">
+      <span class="footer-brand">{{ icon('brand', 16) }} Окно</span>
+      <span>Учебный проект · Демонстрационные данные вымышлены</span>
+    </div>
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

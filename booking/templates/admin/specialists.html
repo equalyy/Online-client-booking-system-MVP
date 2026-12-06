@@ -1,0 +1,44 @@
+{% extends "admin/base.html" %}
+{% from "ui.html" import csrf, field, catalog_actions, empty %}
+{% block title %}Специалисты{% endblock %}
+{% block admin_content %}
+<section class="admin-page" aria-labelledby="page-title">
+  <div class="page-heading">
+    <h1 id="page-title">Специалисты</h1>
+    <p>Для записи доступны только активные специалисты.</p>
+  </div>
+  <div class="catalog-layout">
+    <section class="panel form-panel" aria-label="{{ 'Редактирование специалиста' if entry else 'Новый специалист' }}">
+      <h2>{{ 'Изменить специалиста' if entry else 'Добавить специалиста' }}</h2>
+      <form method="post" class="form-stack" novalidate>
+        {{ csrf() }}
+        {{ field('name', 'Имя', values.name, errors.get('name'), maxlength=100) }}
+        <label class="checkbox"><input type="checkbox" name="active" value="1" {% if values.active %}checked{% endif %} {% if errors.get('active') %}aria-invalid="true" aria-describedby="active-error"{% endif %}> Доступен для записи</label>
+        {% if errors.get('active') %}<p class="field-error" id="active-error">{{ errors.active }}</p>{% endif %}
+        <div class="form-actions">
+          <button type="submit" class="button button-primary">Сохранить</button>
+          {% if entry %}<a class="button button-outline" href="{{ url_for('admin.specialists') }}">Отмена</a>{% endif %}
+        </div>
+      </form>
+    </section>
+    {% if rows %}
+      <div class="table-wrap panel" tabindex="0" role="region" aria-label="Список специалистов">
+        <table>
+          <thead><tr><th>Имя</th><th>Активность</th><th>Действия</th></tr></thead>
+          <tbody>
+            {% for row in rows %}
+            <tr>
+              <td><strong>{{ row.name }}</strong></td>
+              <td><span class="status {{ 'status-confirmed' if row.active else 'status-cancelled' }}"><span aria-hidden="true"></span>{{ 'Активен' if row.active else 'Неактивен' }}</span></td>
+              <td>{{ catalog_actions(url_for('admin.specialists', entry_id=row.id), url_for('admin.delete', entity='specialists', entry_id=row.id), row.name) }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      {{ empty('Специалистов пока нет', 'Добавьте первого специалиста с помощью формы.') }}
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

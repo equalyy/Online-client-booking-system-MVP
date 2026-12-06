@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "ui.html" import csrf, field, icon %}
+{% block title %}Вход администратора{% endblock %}
+{% block header_actions %}
+<a class="button button-outline" href="{{ url_for('public.index') }}"><span>К онлайн-записи</span> {{ icon('arrow-up-right', 14) }}</a>
+{% endblock %}
+{% block content %}
+<section class="narrow-section" aria-labelledby="page-title">
+  <div class="page-heading">
+    <span class="result-icon">{{ icon('lock', 22) }}</span>
+    <h1 id="page-title">Вход администратора</h1>
+    <p>Откройте календарь записей и настройте расписание.</p>
+  </div>
+  <form class="panel form-panel form-stack" method="post" novalidate>
+    {{ csrf() }}
+    {{ field('password', 'Пароль', error=error, type='password', autocomplete='current-password', maxlength=128) }}
+    <button class="button button-primary full" type="submit">Войти {{ icon('arrow-right') }}</button>
+  </form>
+</section>
+{% endblock %}

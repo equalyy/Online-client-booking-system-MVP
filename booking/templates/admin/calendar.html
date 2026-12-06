@@ -1,0 +1,85 @@
+{% extends "admin/base.html" %}
+{% from "ui.html" import csrf, field, icon, badge, empty %}
+{% block title %}Календарь{% endblock %}
+{% block admin_content %}
+<section class="admin-page" aria-labelledby="page-title">
+  <div class="page-heading">
+    <h1 id="page-title">Календарь</h1>
+    <p>Дневное расписание и статусы записей. Время московское.</p>
+  </div>
+  <form class="panel filter-bar" method="get" action="{{ url_for('admin.calendar') }}">
+    {{ field('date', 'Дата', filters.date, errors.get('date'), type='date') }}
+    <div class="field">
+      <label for="specialist">Специалист</label>
+      <select id="specialist" name="specialist" {% if errors.get('specialist') %}aria-invalid="true" aria-describedby="specialist-error"{% endif %}>
+        <option value="">Все специалисты</option>
+        {% for person in people %}
+          <option value="{{ person.id }}" {% if filters.specialist == person.id|string %}selected{% endif %}>{{ person.name }}</option>
+        {% endfor %}
+      </select>
+      {% if errors.get('specialist') %}<p class="field-error" id="specialist-error">{{ errors.specialist }}</p>{% endif %}
+    </div>
+    <div class="field">
+      <label for="status">Статус записи</label>
+      <select id="status" name="status" {% if errors.get('status') %}aria-invalid="true" aria-describedby="status-error"{% endif %}>
+        <option value="">Все статусы</option>
+        {% for value, label in status_labels.items() %}
+          <option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      {% if errors.get('status') %}<p class="field-error" id="status-error">{{ errors.status }}</p>{% endif %}
+    </div>
+    <button class="button button-primary" type="submit">Показать</button>
+  </form>
+
+  {% if not errors %}
+  <div class="section-bar">
+    <div>
+      <h2>{{ day|date_label }}</h2>
+      <span class="label-mono">Записей {{ bookings|length }}</span>
+    </div>
+    <div class="date-arrows">
+      <a class="icon-button" href="{{ url_for('admin.calendar', date=previous_day, specialist=filters.specialist, status=filters.status) }}"
+         aria-label="Предыдущий день">{{ icon('left', 17) }}</a>
+      <a class="icon-button" href="{{ url_for('admin.calendar', date=next_day, specialist=filters.specialist, status=filters.status) }}"
+         aria-label="Следующий день">{{ icon('right', 17) }}</a>
+    </div>
+  </div>
+  {% if bookings %}
+  <div class="table-wrap panel" tabindex="0" role="region" aria-label="Дневное расписание">
+    <table>
+      <thead><tr><th>Время</th><th>Услуга и специалист</th><th>Клиент</th><th>Сумма</th><th>Статус</th><th>Действие</th></tr></thead>
+      <tbody>
+        {% for booking in bookings %}
+        <tr id="booking-{{ booking.id }}">
+          <td class="table-time">{{ booking.starts_at|time_label }}–{{ booking.ends_at|time_label }}</td>
+          <td><strong>{{ booking.service }}</strong><small>{{ booking.specialist }}</small></td>
+          <td><strong>{{ booking.client_name }}</strong><small>{{ booking.client_phone }}</small></td>
+          <td>{{ booking.price_kopecks|money }}</td>
+          <td>{{ badge(booking.status) }}</td>
+          <td>
+            {% if booking.status == 'confirmed' %}
+            <form method="post" class="inline-form" action="{{ url_for('admin.update_status', entry_id=booking.id) }}">
+              {{ csrf() }}
+              {% for key, value in filters.items() %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
+              <select name="new_status" aria-label="Новый статус записи клиента {{ booking.client_name }}" required>
+                <option value="">Выбрать статус</option>
+                {% for value in final_statuses %}<option value="{{ value }}">{{ status_labels[value] }}</option>{% endfor %}
+              </select>
+              <button type="submit" class="button button-outline button-small">Сохранить</button>
+            </form>
+            {% else %}
+              <span class="muted" aria-label="Запись закрыта">—</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    {{ empty('Записей нет', 'Выберите другой день или измените фильтры.') }}
+  {% endif %}
+  {% endif %}
+</section>
+{% endblock %}

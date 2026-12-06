@@ -1,0 +1,17 @@
+{% extends "admin/base.html" %}
+{% from "ui.html" import csrf, icon %}
+{% block title %}Подтверждение удаления{% endblock %}
+{% block admin_content %}
+<section class="narrow-section" aria-labelledby="page-title">
+  <div class="page-heading">
+    <span class="result-icon">{{ icon('alert', 23) }}</span>
+    <h1 id="page-title">Удалить {{ subject|lower }}?</h1>
+    <p>{{ description }}</p>
+  </div>
+  <form method="post" class="panel form-panel form-actions">
+    {{ csrf() }}
+    <button type="submit" class="button button-primary">Подтвердить удаление</button>
+    <a class="button button-outline" href="{{ back }}">Отмена</a>
+  </form>
+</section>
+{% endblock %}

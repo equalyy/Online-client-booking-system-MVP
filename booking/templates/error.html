@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% from "ui.html" import icon %}
+{% block title %}Ошибка {{ code }}{% endblock %}
+{% block content %}
+<section class="narrow-section" aria-labelledby="page-title">
+  <div class="page-heading">
+    <span class="result-icon">{{ icon('alert', 23) }}</span>
+    <h1 id="page-title">{{ code }}</h1>
+    <p>{{ message }}</p>
+  </div>
+  <a class="button button-outline" href="{{ url_for('public.index') }}">{{ icon('arrow-left') }} К онлайн-записи</a>
+</section>
+{% endblock %}

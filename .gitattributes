@@ -1,0 +1,3 @@
+*.bat text eol=crlf
+booking/static/vendor/** linguist-vendored=true
+booking/static/fonts/** linguist-vendored=true

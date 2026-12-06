@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "ui.html" import icon, badge %}
+{% block title %}Ваша запись{% endblock %}
+{% block content %}
+<section class="narrow-section" aria-labelledby="page-title">
+  <div class="page-heading">
+    <span class="result-icon">{{ icon('check', 23) }}</span>
+    <h1 id="page-title">{{ 'Запись подтверждена' if booking.status == 'confirmed' else 'Ваша запись' }}</h1>
+    <p>{{ booking.service_name }} · {{ booking.specialist_name }}</p>
+  </div>
+  <div class="panel form-panel">
+    <dl class="facts">
+      <div><dt>Когда</dt><dd>{{ booking.starts_at|booking_date }}, {{ booking.starts_at|time_label }}–{{ booking.ends_at|time_label }} МСК</dd></div>
+      <div><dt>Стоимость</dt><dd>{{ booking.price_kopecks|money }}</dd></div>
+      <div><dt>Статус</dt><dd>{{ badge(booking.status) }}</dd></div>
+    </dl>
+    {% if booking.status == 'confirmed' %}
+    <div class="cancel-details">
+      <h2>Ссылка для отмены</h2>
+      <p>Сохраните ссылку, чтобы отменить запись при необходимости.</p>
+      {% set cancel_url = url_for('public.cancel', token=booking.cancellation_token, _external=true) %}
+      <div class="copy-field">
+        <input id="cancellation-link" aria-label="Ссылка для отмены" value="{{ cancel_url }}" readonly>
+        <button type="button" class="icon-button" aria-label="Скопировать ссылку" data-copy="cancellation-link">{{ icon('copy', 17) }}</button>
+      </div>
+      <p id="copy-message" class="copy-message" aria-live="polite"></p>
+      <a href="{{ cancel_url }}" class="text-link">{{ icon('link', 16) }} Открыть страницу отмены</a>
+    </div>
+    {% endif %}
+  </div>
+  <a class="back-link below-panel" href="{{ url_for('public.index') }}">{{ icon('arrow-left', 16) }} К онлайн-записи</a>
+</section>
+{% endblock %}
+{% block scripts %}
+  <script defer src="{{ url_for('static', filename='copy.js') }}"></script>
+{% endblock %}

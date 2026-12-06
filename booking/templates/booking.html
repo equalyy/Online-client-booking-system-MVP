@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% from "ui.html" import icon, empty %}
+{% block content %}
+<section class="hero" aria-labelledby="page-title">
+  <h1 id="page-title">Онлайн-запись<br><span>в удобное время</span></h1>
+  <p>Выберите услугу, специалиста и свободное время. Регистрация не нужна.</p>
+</section>
+<div class="booking-layout" id="booking">
+  <div class="booking-choices">
+    <section aria-labelledby="service-title">
+      <div class="step-heading">
+        <span class="step-number">01</span>
+        <h2 id="service-title">Выберите услугу</h2>
+      </div>
+      {% if services %}
+      <div class="service-grid">
+        {% for item in services %}
+          {% set selected = service and service.id == item.id %}
+          <a class="service-card{% if selected %} is-selected{% endif %}"
+             {% if selected %}aria-current="true"{% endif %}
+             href="{{ url_for('public.index', service=item.id, specialist=specialist.id if specialist else None, date=day, week=week, _anchor='booking') }}">
+            <span class="service-top">
+              <strong>{{ item.name }}</strong>
+              <span class="selection-mark" aria-hidden="true">{% if selected %}{{ icon('check', 12) }}{% endif %}</span>
+            </span>
+            <span class="service-meta">
+              <span>{{ icon('clock', 15) }} {{ item.duration_minutes|duration_label }}</span>
+              <b>{{ item.price_kopecks|money }}</b>
+            </span>
+          </a>
+        {% endfor %}
+      </div>
+      {% else %}
+        {{ empty('Услуги пока не добавлены', 'Доступные услуги появятся после настройки расписания.') }}
+      {% endif %}
+    </section>
+    <section aria-labelledby="specialist-title">
+      <div class="step-heading">
+        <span class="step-number">02</span>
+        <h2 id="specialist-title">Выберите специалиста</h2>
+      </div>
+      {% if specialists %}
+      <div class="specialist-grid">
+        {% for item in specialists %}
+          {% set selected = specialist and specialist.id == item.id %}
+          <a class="specialist-card{% if selected %} is-selected{% endif %}"
+             {% if selected %}aria-current="true"{% endif %}
+             href="{{ url_for('public.index', service=service.id if service else None, specialist=item.id, date=day, week=week, _anchor='booking') }}">
+            <span class="initials" aria-hidden="true">{% for word in item.name.split()[:2] %}{{ word[0]|upper }}{% endfor %}</span>
+            <span>{{ item.name }}</span>
+          </a>
+        {% endfor %}
+      </div>
+      {% else %}
+        {{ empty('Нет активных специалистов') }}
+      {% endif %}
+    </section>
+  </div>
+
+  <section class="schedule panel" aria-labelledby="schedule-title">
+    <header class="schedule-heading">
+      <div class="step-heading">
+        <span class="step-number">03</span>
+        <h2 id="schedule-title">Свободное время</h2>
+      </div>
+      <span class="timezone" title="Московское время">{{ icon('clock', 14) }} MSK</span>
+    </header>
+    <div class="schedule-body">
+      {% if service and specialist %}
+        <div class="month-nav">
+          <span>{{ day|month_label }}</span>
+          <div class="date-arrows">
+            {% if previous_week %}
+              <a class="icon-button" href="{{ url_for('public.index', service=service.id, specialist=specialist.id, week=previous_week, _anchor='booking') }}" aria-label="Предыдущие семь дней">{{ icon('left', 16) }}</a>
+            {% else %}
+              <button class="icon-button" type="button" aria-label="Предыдущие семь дней" disabled>{{ icon('left', 16) }}</button>
+            {% endif %}
+            {% if next_week %}
+              <a class="icon-button" href="{{ url_for('public.index', service=service.id, specialist=specialist.id, week=next_week, _anchor='booking') }}" aria-label="Следующие семь дней">{{ icon('right', 16) }}</a>
+            {% else %}
+              <button class="icon-button" type="button" aria-label="Следующие семь дней" disabled>{{ icon('right', 16) }}</button>
+            {% endif %}
+          </div>
+        </div>
+        <div class="week" aria-label="Выбор даты">
+          {% for choice in days %}
+            <a class="date-tile{% if choice.date == day %} is-selected{% endif %}{% if choice.available %} has-time{% endif %}"
+               href="{{ url_for('public.index', service=service.id, specialist=specialist.id, date=choice.date, week=week, _anchor='booking') }}"
+               aria-label="{{ choice.date|date_label }}{% if not choice.available %}, нет свободного времени{% endif %}"
+               {% if choice.date == day %}aria-current="date"{% endif %}>
+              <span>{{ choice.weekday }}</span>
+              <b>{{ choice.date.day }}</b>
+              <i aria-hidden="true"></i>
+            </a>
+          {% endfor %}
+        </div>
+        <div class="slot-heading">
+          <span>{{ day|date_short }}</span>
+          {% if free_count %}<span class="free-count"><i></i> Свободно {{ free_count }}</span>{% endif %}
+        </div>
+        {% if free_count %}
+          <form method="get" action="{{ url_for('public.contact') }}" class="schedule-form">
+            <input type="hidden" name="service" value="{{ service.id }}">
+            <input type="hidden" name="specialist" value="{{ specialist.id }}">
+            <input type="hidden" name="date" value="{{ day.isoformat() }}">
+            <fieldset class="slot-grid">
+              <legend class="sr-only">Время начала</legend>
+              {% for slot in slots %}
+                <label class="slot">
+                  <input type="radio" name="time" value="{{ slot.label }}"
+                         {% if not slot.available %}disabled aria-label="{{ slot.label }}, недоступно"
+                         {% elif slot.label == first_free %}checked required{% endif %}>
+                  <span>{{ slot.label }}</span>
+                </label>
+              {% endfor %}
+            </fieldset>
+            <button type="submit" class="button button-primary full">Продолжить {{ icon('arrow-right', 17) }}</button>
+          </form>
+        {% else %}
+          {{ empty('Свободного времени нет', 'Выберите другой день или специалиста.') }}
+        {% endif %}
+      {% else %}
+        {{ empty('Пока нет времени для записи', 'Слоты появятся после добавления услуг и расписания.') }}
+      {% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}

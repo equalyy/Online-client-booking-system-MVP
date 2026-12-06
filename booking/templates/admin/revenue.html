@@ -1,0 +1,60 @@
+{% extends "admin/base.html" %}
+{% from "ui.html" import field, empty %}
+{% block title %}Выручка{% endblock %}
+{% block admin_content %}
+<section class="admin-page" aria-labelledby="page-title">
+  <div class="page-heading">
+    <h1 id="page-title">Выручка</h1>
+    <p>Сумма выполненных записей по сохранённой цене.</p>
+  </div>
+  <form method="get" class="panel filter-bar filter-slim">
+    {{ field('from', 'Период с', values.from, errors.get('from'), type='date') }}
+    {{ field('to', 'По (включительно)', values.to, errors.get('to'), type='date') }}
+    <button type="submit" class="button button-primary">Показать</button>
+  </form>
+  {% if not errors %}
+    <div class="metrics">
+      <div class="panel metric"><span>Выручка за период</span><strong>{{ total|money }}</strong></div>
+      <div class="panel metric"><span>Выполнено записей</span><strong>{{ completed }}</strong></div>
+    </div>
+    {% if completed %}
+      <div class="charts">
+        <section class="panel chart-card">
+          <h2>По дням</h2>
+          <div class="chart-body">
+            <canvas role="img" aria-label="График выручки по дням" data-chart="day" data-series="{{ daily_chart|tojson|forceescape }}"></canvas>
+          </div>
+          <details class="chart-data">
+            <summary>Значения по дням</summary>
+            <table>
+              <thead><tr><th>Дата</th><th>Выручка</th></tr></thead>
+              <tbody>{% for day, amount in days %}<tr><td>{{ day.isoformat() }}</td><td>{{ amount|money }}</td></tr>{% endfor %}</tbody>
+            </table>
+          </details>
+        </section>
+        <section class="panel chart-card">
+          <h2>По услугам</h2>
+          <div class="chart-body">
+            <canvas role="img" aria-label="График выручки по услугам" data-chart="service" data-series="{{ service_chart|tojson|forceescape }}"></canvas>
+          </div>
+          <details class="chart-data">
+            <summary>Значения по услугам</summary>
+            <table>
+              <thead><tr><th>Услуга</th><th>Выручка</th></tr></thead>
+              <tbody>{% for key, amount in services %}<tr><td>{{ key[1] }}</td><td>{{ amount|money }}</td></tr>{% endfor %}</tbody>
+            </table>
+          </details>
+        </section>
+      </div>
+    {% else %}
+      {{ empty('Нет выполненных записей', 'Выберите другой период, чтобы увидеть выручку.') }}
+    {% endif %}
+  {% endif %}
+</section>
+{% endblock %}
+{% block scripts %}
+  {% if completed %}
+    <script defer src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
+    <script defer src="{{ url_for('static', filename='revenue.js') }}"></script>
+  {% endif %}
+{% endblock %}
