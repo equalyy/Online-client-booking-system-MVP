@@ -26,6 +26,7 @@ class BookingTest(unittest.TestCase):
         self.config = {
             "TESTING": True,
             "DATABASE": str(Path(directory.name) / "test.sqlite3"),
+            "AUTO_SEED_DEMO": False,
             "SECRET_KEY": "test-key-not-used-by-the-running-app",
             "ADMIN_PASSWORD_HASH": TEST_PASSWORD_HASH,
         }
@@ -274,12 +275,38 @@ class BookingTest(unittest.TestCase):
         runner = demo_app.test_cli_runner()
         self.assertEqual(runner.invoke(args=["seed-demo"]).exit_code, 0)
         self.assertIn("уже были загружены", runner.invoke(args=["seed-demo"]).output)
+
+    def test_startup_shows_demo_data_and_preserves_edits_after_restart(self):
+        demo_config = {
+            **self.config,
+            "AUTO_SEED_DEMO": True,
+            "DATABASE": str(Path(self.config["DATABASE"]).with_name("auto-demo.sqlite3")),
+        }
+        demo_app = create_app(demo_config)
+        page = demo_app.test_client().get("/").get_data(as_text=True)
+        self.assertIn("Стрижка", page)
+        self.assertIn("Анна Маркова", page)
+        self.assertIn("Демонстрационные данные вымышлены", page)
+        self.assertIn('input type="radio" name="time"', page)
         with demo_app.app_context():
+            get_db().execute("UPDATE services SET name = 'Обновлённая стрижка' WHERE name = 'Стрижка'")
+
+        restarted = create_app(demo_config)
+        self.assertIn("Обновлённая стрижка", restarted.test_client().get("/").get_data(as_text=True))
+        with restarted.app_context():
             db = get_db()
             self.assertEqual(db.execute("SELECT count(*) FROM services").fetchone()[0], 4)
             self.assertEqual(db.execute("SELECT count(*) FROM specialists").fetchone()[0], 3)
             self.assertEqual(db.execute("SELECT count(DISTINCT work_date) FROM availability").fetchone()[0], 7)
             self.assertEqual(db.execute("SELECT count(*) FROM bookings").fetchone()[0], 12)
+
+    def test_startup_keeps_existing_work_database(self):
+        restarted = create_app({**self.config, "AUTO_SEED_DEMO": True})
+        with restarted.app_context():
+            db = get_db()
+            services = db.execute("SELECT name FROM services").fetchall()
+            self.assertEqual([row["name"] for row in services], ["Тестовая услуга"])
+            self.assertEqual(db.execute("SELECT count(*) FROM bookings").fetchone()[0], 0)
 
 
 class MoneyTest(unittest.TestCase):

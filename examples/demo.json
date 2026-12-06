@@ -1,0 +1,35 @@
+{
+  "services": {
+    "haircut": {"name": "Стрижка", "duration_minutes": 60, "price_kopecks": 190000},
+    "styling": {"name": "Укладка", "duration_minutes": 30, "price_kopecks": 130000},
+    "coloring": {"name": "Окрашивание", "duration_minutes": 120, "price_kopecks": 420000},
+    "haircare": {"name": "Уход за волосами", "duration_minutes": 45, "price_kopecks": 170000}
+  },
+  "specialists": {
+    "anna": "Анна Маркова",
+    "darya": "Дарья Лукина",
+    "sofia": "София Белова"
+  },
+  "availability": {
+    "days": 7,
+    "daily_hours": {
+      "anna": ["10:00", "18:00"],
+      "darya": ["11:00", "19:00"],
+      "sofia": ["09:00", "17:00"]
+    }
+  },
+  "bookings": [
+    {"day_offset": -6, "service": "haircut", "specialist": "anna", "time": "10:00", "status": "completed", "client_name": "Учебный клиент 01", "client_phone": "+7 000 000-0001"},
+    {"day_offset": -5, "service": "styling", "specialist": "darya", "time": "11:00", "status": "completed", "client_name": "Учебный клиент 02", "client_phone": "+7 000 000-0002"},
+    {"day_offset": -4, "service": "coloring", "specialist": "darya", "time": "14:00", "status": "completed", "client_name": "Учебный клиент 03", "client_phone": "+7 000 000-0003"},
+    {"day_offset": -3, "service": "haircut", "specialist": "sofia", "time": "11:00", "status": "no_show", "client_name": "Учебный клиент 04", "client_phone": "+7 000 000-0004"},
+    {"day_offset": -3, "service": "haircare", "specialist": "anna", "time": "14:00", "status": "completed", "client_name": "Учебный клиент 05", "client_phone": "+7 000 000-0005"},
+    {"day_offset": -2, "service": "haircut", "specialist": "sofia", "time": "13:00", "status": "completed", "client_name": "Учебный клиент 06", "client_phone": "+7 000 000-0006"},
+    {"day_offset": -1, "service": "coloring", "specialist": "darya", "time": "12:00", "status": "completed", "client_name": "Учебный клиент 07", "client_phone": "+7 000 000-0007"},
+    {"day_offset": -1, "service": "haircare", "specialist": "anna", "time": "12:00", "status": "cancelled", "client_name": "Учебный клиент 08", "client_phone": "+7 000 000-0008"},
+    {"day_offset": 0, "service": "haircut", "specialist": "anna", "time": "11:00", "status": "confirmed", "client_name": "Учебный клиент 09", "client_phone": "+7 000 000-0009"},
+    {"day_offset": 1, "service": "styling", "specialist": "anna", "time": "15:00", "status": "cancelled", "client_name": "Учебный клиент 10", "client_phone": "+7 000 000-0010"},
+    {"day_offset": 2, "service": "coloring", "specialist": "darya", "time": "12:00", "status": "confirmed", "client_name": "Учебный клиент 11", "client_phone": "+7 000 000-0011"},
+    {"day_offset": 3, "service": "haircare", "specialist": "sofia", "time": "11:00", "status": "confirmed", "client_name": "Учебный клиент 12", "client_phone": "+7 000 000-0012"}
+  ]
+}

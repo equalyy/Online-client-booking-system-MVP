@@ -21,6 +21,7 @@ def create_app(test_config=None):
         SECRET_KEY=os.getenv("BOOKING_SESSION_SECRET"),
         ADMIN_PASSWORD_HASH=os.getenv("BOOKING_ADMIN_PASSWORD_HASH"),
         DATABASE=os.getenv("BOOKING_DATABASE") or str(PROJECT_ROOT / "instance" / "booking.sqlite3"),
+        AUTO_SEED_DEMO=os.getenv("BOOKING_AUTO_SEED_DEMO", "1") != "0",
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
         MAX_CONTENT_LENGTH=64 * 1024,
@@ -88,6 +89,8 @@ def create_app(test_config=None):
 
     with app.app_context():
         storage.init_db()
+        if app.config["AUTO_SEED_DEMO"]:
+            demo.load_examples()
     return app
 
 
