@@ -68,8 +68,7 @@ if /I "%~1"=="demo" (
     if errorlevel 1 goto :failed
 )
 
-echo Откройте http://127.0.0.1:5000 в браузере. Для остановки нажмите Ctrl+C.
-"%BOOKING_VENV_PY%" -m booking
+"%BOOKING_VENV_PY%" -m booking --auto-port
 if errorlevel 1 goto :failed
 exit /b 0
 
