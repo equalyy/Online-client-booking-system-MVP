@@ -1,5 +1,7 @@
 import argparse
 import socket
+import webbrowser
+from threading import Thread
 
 from werkzeug.serving import ThreadedWSGIServer
 
@@ -25,18 +27,32 @@ class AutoPortServer(ThreadedWSGIServer):
             super().server_bind()
 
 
+def open_browser(url):
+    try:
+        if webbrowser.open_new_tab(url):
+            return
+    except (OSError, webbrowser.Error):
+        pass
+    print(f"Не удалось открыть браузер автоматически. Откройте {url} вручную.", flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description="Запуск сервера онлайн-записи.")
     parser.add_argument("--auto-port", action="store_true", help="Выбрать свободный порт, если 5000 недоступен.")
+    parser.add_argument("--open-browser", action="store_true", help="Открыть сайт в браузере по умолчанию.")
     args = parser.parse_args()
     app = create_app()
 
-    if not args.auto_port:
+    if not args.auto_port and not args.open_browser:
         app.run(host=HOST, port=DEFAULT_PORT, debug=False, use_reloader=False)
         return
 
-    with AutoPortServer(HOST, DEFAULT_PORT, app) as server:
-        print(f"Откройте http://{HOST}:{server.port} в браузере. Для остановки нажмите Ctrl+C.", flush=True)
+    server_class = AutoPortServer if args.auto_port else ThreadedWSGIServer
+    with server_class(HOST, DEFAULT_PORT, app) as server:
+        url = f"http://{HOST}:{server.port}/"
+        print(f"Сайт доступен по адресу {url}\nДля остановки нажмите Ctrl+C.", flush=True)
+        if args.open_browser:
+            Thread(target=open_browser, args=(url,), daemon=True).start()
         server.serve_forever()
 
 

@@ -68,7 +68,7 @@ if /I "%~1"=="demo" (
     if errorlevel 1 goto :failed
 )
 
-"%BOOKING_VENV_PY%" -m booking --auto-port
+"%BOOKING_VENV_PY%" -m booking --auto-port --open-browser
 if errorlevel 1 goto :failed
 exit /b 0
 
